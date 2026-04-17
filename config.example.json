@@ -1,0 +1,50 @@
+{
+  "takeout_root_path": "path_to_takeout_root",
+  "obsidian_output_path": "path_to_markdown_output",
+  "default_tags": ["ai/gemini/export"],
+
+  "session_timeout_minutes": 28,
+  "split_on_day_change": true,
+  "day_boundary_timezone": "local",
+  "day_boundary_midnight_grace_minutes": 20,
+  "day_boundary_continuity_min_similarity": 0.08,
+
+  "conversation_split_mode": "target_global_optimized",
+  "reference_titles_file": "conversation_titles.txt",
+
+  "detect_merged_short_conversations": true,
+  "short_conversation_max_prompt_words": 14,
+  "short_conversation_min_response_chars": 120,
+  "short_conversation_max_response_chars": 1400,
+  "merge_detection_max_prompt_similarity": 0.15,
+  "min_gemini_response_chars_for_boundary": 80,
+  "enforce_gemini_end_boundary": true,
+
+  "reference_alignment_window": 80,
+  "reference_alignment_min_avg_score": 0.18,
+
+  "max_keywords_per_note": 10,
+  "max_tag_ngram_size": 2,
+  "tag_analysis_char_limit": 20000,
+  "max_single_word_tags": 3,
+  "enable_spacy_noun_phrases": true,
+  "spacy_model": "en_core_web_sm",
+  "max_noun_phrase_words": 4,
+
+  "organize_by_date": true,
+  "use_slug_filenames": true,
+
+  "dry_run": false,
+  "debug_mode": false,
+  "force_reexport": false,
+  "duplicate_handling": "skip",
+  "clean_orphans": true,
+
+  "manifest_file": ".gemini_export_manifest.json",
+  "manual_boundaries_file": "conversation_boundaries.manual.json",
+  "boundary_suggestions_file": "conversation_boundaries.suggestions.json",
+  "boundary_validation_file": "conversation_boundaries.validation.json",
+
+  "boundary_pair_similarity_weight": 0.80,
+  "boundary_prompt_similarity_weight": 0.20
+}

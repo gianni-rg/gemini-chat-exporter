@@ -73,7 +73,7 @@ def _build_message_markdown(
     runtime: ConversationExportRuntime,
 ) -> tuple[str, str, str]:
     prompt = _strip_prompt_prefix(str(message.get("title", "")).strip())
-    response_raw = str(message.get("safeHtmlItem", ""))
+    response_raw = message.get("safeHtmlItem", "")
 
     prompt_md = runtime.clean_html_content(prompt) if prompt else ""
     response_md = runtime.clean_html_content(response_raw) if response_raw else ""

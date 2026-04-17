@@ -186,6 +186,22 @@ class BoundaryTests(unittest.TestCase):
 
         self.assertEqual(["First chat", "Second chat"], titles)
 
+    def test_load_reference_conversation_titles_checks_docs_dir_under_base_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            base_dir = Path(tmp_dir)
+            docs_dir = base_dir / "docs"
+            docs_dir.mkdir()
+            reference_file = docs_dir / "reference-titles.txt"
+            reference_file.write_text("First chat\nSecond chat\n", encoding="utf-8")
+
+            titles = load_reference_conversation_titles(
+                AppConfig(reference_titles_file="reference-titles.txt"),
+                base_dir / "takeout",
+                base_dir,
+            )
+
+        self.assertEqual(["First chat", "Second chat"], titles)
+
     def test_reference_alignment_output_drives_split_strategy_boundaries(self) -> None:
         records = [
             {

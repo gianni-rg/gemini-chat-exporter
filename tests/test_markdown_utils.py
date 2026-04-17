@@ -10,6 +10,11 @@ class MarkdownUtilsTests(unittest.TestCase):
 
         self.assertIn('Hello [^1]', content)
 
+    def test_clean_html_content_flattens_list_wrapped_html_items(self) -> None:
+        content = clean_html_content([{"html": "<p>Hello <strong>world</strong></p>"}])
+
+        self.assertEqual('Hello **world**', content)
+
     def test_move_footnotes_to_end_places_definitions_after_body(self) -> None:
         markdown = 'Intro\n[^1]: Footnote\n\nMore text'
 

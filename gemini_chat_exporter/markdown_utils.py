@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 from datetime import datetime
+from typing import Any
 
 import html2text
 
@@ -111,21 +112,28 @@ def restore_flattened_markdown_tables(markdown: str) -> str:
     return '\n'.join(restored_lines)
 
 
-def clean_html_content(html_content: str) -> str:
+def _coerce_html_content(value: Any) -> str:
+    """Flatten structured HTML payloads from Takeout into a text/html string."""
+    if value is None:
+        return ''
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        if 'html' in value:
+            return _coerce_html_content(value['html'])
+        return '\n'.join(part for part in (_coerce_html_content(item) for item in value.values()) if part)
+    if isinstance(value, list):
+        return '\n'.join(part for part in (_coerce_html_content(item) for item in value) if part)
+    return str(value)
+
+
+def clean_html_content(html_content: Any) -> str:
     """Clean and convert HTML content to markdown with better formatting."""
     if not html_content:
         return ''
 
     try:
-        if isinstance(html_content, dict):
-            if 'html' in html_content:
-                html_content = html_content['html']
-            else:
-                html_content = ''.join(str(value) for value in html_content.values() if isinstance(value, str))
-        elif isinstance(html_content, list):
-            html_content = '\n'.join(str(item) for item in html_content)
-
-        html_content = str(html_content)
+        html_content = _coerce_html_content(html_content)
         html_content = re.sub(r"^\{'html':\s*'", '', html_content)
         html_content = re.sub(r"'\}$", '', html_content)
         html_content = html_content.replace('\\n', '\n')

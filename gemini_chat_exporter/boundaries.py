@@ -31,6 +31,11 @@ def _default_boundary_base_dir() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
+def _boundary_artifact_search_dirs(base_dir: Path) -> List[Path]:
+    """Return repo-local directories searched for boundary artifacts."""
+    return [base_dir, base_dir / "docs"]
+
+
 def build_conversations_from_cut_indices(
     records: List[Record],
     cut_indices: Set[int],
@@ -60,11 +65,12 @@ def load_reference_conversation_titles(
 
     resolved_base_dir = base_dir or _default_boundary_base_dir()
 
-    reference_candidates = [
-        Path(config.reference_titles_file),
-        resolved_base_dir / config.reference_titles_file,
-        takeout_path / config.reference_titles_file,
-    ]
+    reference_candidates = [Path(config.reference_titles_file)]
+    reference_candidates.extend(
+        artifact_dir / config.reference_titles_file
+        for artifact_dir in _boundary_artifact_search_dirs(resolved_base_dir)
+    )
+    reference_candidates.append(takeout_path / config.reference_titles_file)
 
     for reference_path in reference_candidates:
         if not reference_path.exists() or not reference_path.is_file():
@@ -239,11 +245,10 @@ def get_boundary_artifact_candidates(
     base_dir: Path,
 ) -> List[Path]:
     """Resolve candidate locations for boundary metadata files."""
-    return [
-        Path(filename),
-        base_dir / filename,
-        takeout_path / filename,
-    ]
+    candidates = [Path(filename)]
+    candidates.extend(artifact_dir / filename for artifact_dir in _boundary_artifact_search_dirs(base_dir))
+    candidates.append(takeout_path / filename)
+    return candidates
 
 
 def resolve_boundary_artifact_path(
@@ -764,7 +769,7 @@ def write_boundary_suggestions_artifact(
         "record_order": "parsed_time_asc",
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "generator": {
-            "app": "gemini-to-obsidian",
+            "app": "gemini-to-markdown",
             "split_mode": config.conversation_split_mode,
             "config": {
                 "SESSION_TIMEOUT_MINUTES": config.session_timeout_minutes,

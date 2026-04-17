@@ -13,12 +13,18 @@ from gemini_chat_exporter.conversation_export import (
 )
 
 
-def build_runtime(check_duplicate_result=(False, "new_export"), duplicate_action="export"):
+def build_runtime(
+    check_duplicate_result=(False, "new_export"),
+    duplicate_action="export",
+    clean_html_content_override=None,
+):
     def extract_chat_title(record):
         return f"Chat {record.get('title', '').strip()}"
 
     def clean_html_content(value):
         return value.replace("<br>", " ").strip()
+
+    clean_html_content_fn = clean_html_content_override or clean_html_content
 
     def extract_attachments(message):
         return message.get("attachments", [])
@@ -77,7 +83,7 @@ def build_runtime(check_duplicate_result=(False, "new_export"), duplicate_action
 
     return ConversationExportRuntime(
         extract_chat_title=extract_chat_title,
-        clean_html_content=clean_html_content,
+        clean_html_content=clean_html_content_fn,
         extract_attachments=extract_attachments,
         process_attachment=process_attachment,
         extract_keywords=extract_keywords,
@@ -135,6 +141,38 @@ class ConversationExportTests(unittest.TestCase):
         self.assertIn("## Gemini", prepared.full_content)
         self.assertIn("[[image.png]]", prepared.full_content)
         self.assertEqual({"processed": 1, "copied": 1, "missing": 0, "errors": 0}, attachment_stats)
+
+    def test_prepare_conversation_export_preserves_structured_safe_html_items(self) -> None:
+        clean_calls = []
+
+        def spy_clean_html_content(value):
+            clean_calls.append(value)
+            if isinstance(value, list):
+                return "Normalized response"
+            return str(value).replace("<br>", " ").strip()
+
+        runtime = build_runtime(clean_html_content_override=spy_clean_html_content)
+        conversation = [
+            {
+                "title": "Prompted First question",
+                "safeHtmlItem": [{"html": "<p>Answer text</p>"}],
+                "parsed_time": datetime(2026, 1, 1, 10, 0, tzinfo=timezone.utc),
+            }
+        ]
+
+        prepared = prepare_conversation_export(
+            AppConfig(default_tags=["gemini"]),
+            conversation,
+            None,
+            Path("takeout"),
+            Path("out/_attachments"),
+            "2026-01-02T12:00:00+00:00",
+            {"processed": 0, "copied": 0, "missing": 0, "errors": 0},
+            runtime,
+        )
+
+        self.assertEqual(["First question", [{"html": "<p>Answer text</p>"}]], clean_calls)
+        self.assertIn("Normalized response", prepared.full_content)
 
     def test_export_conversation_skips_duplicate(self) -> None:
         conversation = [
