@@ -3,6 +3,11 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# Environment files with secrets
+.env
+.env.local
+.env.*.local
+
 # C extensions
 *.so
 
@@ -194,6 +199,23 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 
+# Docker
+.docker/
+docker-compose.override.yml
+docker-compose.override.yaml
+*.dockerfile.local
+.dockerignore.local
+# Docker build artifacts
+.docker-build/
+# Docker volumes data
+docker-data/
+volumes/
+# Docker environment files
+.env.docker
+.env.docker.local
+# Docker logs
+docker-logs/
+
 # Cursor
 #  Cursor is an AI-powered code editor. `.cursorignore` specifies files/directories to
 #  exclude from AI features like autocomplete and code analysis. Recommended for sensitive data
@@ -205,3 +227,9 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Output directories
+**/output/
+
+# Input directories
+docs/
