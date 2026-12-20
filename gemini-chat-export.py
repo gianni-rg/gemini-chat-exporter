@@ -5,6 +5,7 @@ import json
 import importlib.util
 import re
 import logging
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -228,6 +229,10 @@ _conversation_export_runtime = _conversation_export.ConversationExportRuntime(
 )
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["web-export"]:
+        from gemini_chat_exporter.web_export import main
+
+        raise SystemExit(main(sys.argv[2:]))
     cli_args = parse_cli_args()
     config = apply_cli_overrides(cli_args, target_logger=logger)
     if cli_args.find_hint:

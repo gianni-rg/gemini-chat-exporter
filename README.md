@@ -42,7 +42,55 @@ To inspect the current CLI surface:
 uv run python gemini-chat-export.py --help
 ```
 
-## Sample Output
+## Browser extension ZIPs
+
+Use the extension's **JSON** batch export option. The converter reads the ZIPs
+directly and accepts several in one run. In PowerShell, preview the import with:
+
+```powershell
+$archives = Get-ChildItem .\raw_export_from_web_extension\*.zip | Select-Object -ExpandProperty FullName
+uv run python gemini-chat-export.py web-export @archives --output-path .\output\gemini-markdown --dry-run
+```
+
+Remove `--dry-run` to write the bundle. The output contains one Markdown file
+per conversation, a bundle-root `index.md` that declares `okf_version: "0.3"`,
+and `manifest.ai-xf.yaml`. The same folder supports OKF 0.3 and AI-XF 0.6.2
+Core. Subfolders have no `index.md`; both specs make them optional. Reruns
+regenerate only the marked section of the root `index.md` and keep its
+frontmatter and any text you add outside that section.
+
+The converter keeps message order and Markdown from the extension. New notes
+are saved as `conversations/YYYY/MM/DD/HH-MM-SS-<title-slug>.md`, using the
+UTC time of the first Gemini server turn. When the ZIP has no validated first
+and last turn dates, notes go to `conversations/undated/<title-slug>.md`. The
+slug is the title in lowercase ASCII: accents are stripped, apostrophes are
+dropped, and any other run of non-alphanumeric characters becomes `-` (for
+example `10-39-00-ce-lha-con-vertex-explained.md`). Filenames are capped at
+80 characters, time prefix included, and long titles are cut at a word
+boundary. A note that would reuse an existing name gets a `-2`, `-3`, …
+suffix. Titles that match a reserved name (`index`, `log`, or a Windows device
+name such as `con`) get a `conversation-` prefix. The exact title stays in the
+note's frontmatter. Capture timestamps are
+preserved with their source labels. Re-export older ZIPs with the updated
+extension to recover server dates. Existing notes keep their paths when server
+dates are added. Media links are preserved as supplied by the ZIP.
+
+When an assistant message provides model metadata, the converter preserves
+its model and turn variant ID in the corresponding `x-gemini-messages` entry.
+
+ZIPs with Canvas or Deep Research reports include separate HTML files. The
+converter verifies and copies those snapshots into `assets/artifacts/`, links
+them from each conversation's **Canvas and reports** section, and records
+unavailable reports in the note. Reimporting can add newly captured reports to
+an existing transcript.
+
+Reruns skip identical transcripts and update newer append-only transcripts at
+their existing paths. A later snapshot that drops or rewrites messages is
+reported as a conflict. The command keeps the existing note and returns a
+nonzero status for conflicts or invalid input entries, while processing valid
+conversations from the same run.
+
+## Google Takeout Sample Output
 
 Each exported conversation becomes a markdown note like this:
 

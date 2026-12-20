@@ -235,6 +235,7 @@ conversation_*.json
 # Inputs
 docs/
 config.json
+raw_export_from_web_extension/
 
 # Agents
 AGENTS.md
